@@ -97,7 +97,7 @@ AND NOT EXISTS (SELECT 1 FROM tgfvar WHERE nunotaorig=tgfcab.nunota)
 
 GROUP BY tgfcab.codvend,TGFCAB.CODPARC,TGFCAB.CODEMP,TGFCAB.DTENTSAI, ite.codprod
 ) temp1
-WHERE temp1.CODVEND NOT IN (22362,9307,2807,413,14825, 7222, 7221,16271, 1)
+WHERE temp1.CODVEND NOT IN (22362,9307,2807,413,14825, 7222, 7221,16271, 1, 145)
 AND temp1.CODVEND NOT IN (SELECT codvend FROM tgfven WHERE codger=9307)
 --and temp1.codvend=300 AND dtentsai between '01/02/2025' AND '28/02/2025'
 GROUP BY temp1.codvend,temp1.codparc,TEMP1.CODEMP, temp1.dtentsai, temp1.codprod

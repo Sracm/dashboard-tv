@@ -98,6 +98,10 @@ def get_vendas_do_banco(mes, ano):
         if c in df_vendas.columns:
             df_vendas[c] = pd.to_numeric(df_vendas[c], errors='coerce').fillna(0.0)
 
+    # Regra de negócio: não considerar vendedor 145 (Dirceu Parente)
+    if 'CODVEND' in df_vendas.columns:
+        df_vendas = df_vendas[~df_vendas['CODVEND'].isin([145, '145', 145.0])].copy()
+
     return df_vendas
 
 # ============================================================================
@@ -217,6 +221,16 @@ def carregar_metas_e_setores(mes, ano, force_refresh=False):
 
     df_setores = cached_df_setores.copy()
     
+    # Regra de negócio: não considerar vendedor 145 (Dirceu Parente)
+    if 'CODVEND' in df_setores.columns:
+        df_setores = df_setores[~df_setores['CODVEND'].isin([145, '145', 145.0])].copy()
+    if 'VENDEDOR' in df_setores.columns:
+        df_setores = df_setores[~df_setores['VENDEDOR'].astype(str).str.upper().str.contains('DIRCEU')].copy()
+    if 'CODVEND' in df_metas_filtradas.columns:
+        df_metas_filtradas = df_metas_filtradas[~df_metas_filtradas['CODVEND'].isin([145, '145', 145.0])].copy()
+    if 'VENDEDOR' in df_metas_filtradas.columns:
+        df_metas_filtradas = df_metas_filtradas[~df_metas_filtradas['VENDEDOR'].astype(str).str.upper().str.contains('DIRCEU')].copy()
+
     return df_metas_filtradas, df_setores
 
 CANAIS_PAINEL = [
@@ -244,6 +258,12 @@ def calcular_realizado_por_canal(df_vendas, df_setores):
     vazio["E-COMMERCE - MQ"] = 0.0
     if df_vendas is None or len(df_vendas) == 0 or 'TOTAL_PREV' not in df_vendas.columns:
         return vazio
+
+    # Regra de negócio: não considerar vendedor 145 (Dirceu Parente)
+    if 'CODVEND' in df_vendas.columns:
+        df_vendas = df_vendas[~df_vendas['CODVEND'].isin([145, '145', 145.0])].copy()
+    if df_setores is not None and 'CODVEND' in df_setores.columns:
+        df_setores = df_setores[~df_setores['CODVEND'].isin([145, '145', 145.0])].copy()
 
     df = pd.merge(df_vendas, df_setores[['CODVEND', 'SETOR', 'VENDEDOR']], on='CODVEND', how='left')
     if 'SETOR' not in df.columns:
@@ -359,6 +379,9 @@ def carregar_vendas_ano(ano):
             df_ano[c] = pd.to_numeric(df_ano[c], errors='coerce').fillna(0.0)
     if 'DATA' in df_ano.columns:
         df_ano['DATA'] = pd.to_datetime(df_ano['DATA'], errors='coerce')
+    # Regra de negócio: não considerar vendedor 145 (Dirceu Parente)
+    if 'CODVEND' in df_ano.columns:
+        df_ano = df_ano[~df_ano['CODVEND'].isin([145, '145', 145.0])].copy()
     return df_ano
 
 cached_painel_results = {}
@@ -1883,6 +1906,9 @@ def obter_dados_categorias_marcas(mes, ano, canal_filter=None, marca_filter=None
 
         df['DATA'] = pd.to_datetime(df['DATA'], errors='coerce')
         df['TOTAL_PREV'] = pd.to_numeric(df['TOTAL_PREV'], errors='coerce').fillna(0.0)
+        # Regra de negócio: não considerar vendedor 145 (Dirceu Parente)
+        if 'CODVEND' in df.columns:
+            df = df[~df['CODVEND'].isin([145, '145', 145.0])].copy()
         df['PRODUTO'] = df['GRUPO_ANALITICO'].where(
             (df['GRUPO_ANALITICO'] != 'OUTROS') & (df['GRUPO_ANALITICO'] != '') & (df['GRUPO_ANALITICO'].notna()),
             df['PRODUTO']
